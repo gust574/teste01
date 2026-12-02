@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex IFRO - Alunos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dc0a2d 0%, #a0001e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .pokedex-container {
+            background: #dc0a2d;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.4),
+                inset 0 -5px 0 rgba(0,0,0,0.2),
+                inset 0 5px 0 rgba(255,255,255,0.2);
+            max-width: 850px;
+            width: 100%;
+            border: 8px solid #222;
+            position: relative;
+        }
+
+        .pokedex-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #222;
+        }
+
+        .lights {
+            display: flex;
+            gap: 8px;
+            margin-right: 20px;
+        }
+
+        .light-main {
+            width: 25px;
+            height: 25px;
+            background: #42a5f5;
+            border-radius: 50%;
+            border: 3px solid #222;
+            box-shadow: inset -3px -3px 0 rgba(0,0,0,0.3);
+        }
+
+        .light-small {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #222;
+        }
+
+        .light-red { background: #ef5350; }
+        .light-yellow { background: #ffeb3b; }
+        .light-green { background: #66bb6a; }
+
+        h1 {
+            color: white;
+            font-size: 24px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 3px solid #222;
+            margin-bottom: 20px;
+            background: #f5f5dc;
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .student-card {
+            background: #f5f5dc;
+            border-radius: 12px;
+            border: 3px solid #222;
+            padding: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+        }
+
+        .student-img {
+            width: 100%;
+            height: 120px;
+            background: #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 10px;
+            border: 2px solid #222;
+        }
+
+        .student-number {
+            color: #666;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .student-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+        }
+
+        .student-type {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* Cores dos tipos */
+        .tipo-lider { background: #ff6b6b; }
+        .tipo-inteligente { background: #4dabf7; }
+        .tipo-forte { background: #ffa94d; }
+        .tipo-veloz { background: #69db7c; }
+        .tipo-misterioso { background: #b197fc; }
+
+        /* Modal de Detalhes */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: #f5f5dc;
+            border-radius: 15px;
+            border: 5px solid #222;
+            padding: 25px;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            animation: modalPop 0.3s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #222;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-img {
+            width: 150px;
+            height: 150px;
+            background: #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            margin: 0 auto 15px;
+            border: 4px solid #222;
+        }
+
+        .modal-stats {
+            margin-top: 15px;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            width: 80px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .stat-bar-container {
+            flex: 1;
+            height: 12px;
+            background: #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid #222;
+        }
+
+        .stat-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .stat-value {
+            width: 40px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 12px;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="pokedex-container">
+        <div class="pokedex-header">
+            <div class="lights">
+                <div class="light-main"></div>
+                <div class="light-small light-red"></div>
+                <div class="light-small light-yellow"></div>
+                <div class="light-small light-green"></div>
+            </div>
+            <h1>📖 Pokédex IFRO - Alunos</h1>
+        </div>
+
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Pesquise um aluno...">
+
+        <div id="studentsGrid" class="students-grid">
+            <!-- Os alunos serão inseridos aqui pelo JavaScript -->
+        </div>
+
+        <div class="footer">
+            📍 IFRO - Campus Vilhena | Turma: Informática
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div class="modal-header">
+                <div id="modalImg" class="modal-img"></div>
+                <h2 id="modalName"></h2>
+                <span id="modalType" class="student-type"></span>
+                <p id="modalNumber" class="student-number"></p>
+            </div>
+            <p id="modalDesc" style="text-align:center; margin-bottom:15px; font-style:italic;"></p>
+            <div class="modal-stats" id="modalStats">
+                <!-- Estatísticas preenchidas pelo JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos alunos
+        const alunos = [
+            {
+                id: 1,
+                nome: "Gustavo",
+                icone: "🦅",
+                tipo: "Líder",
+                tipoClasse: "tipo-lider",
+                descricao: "O líder nato! Sempre organizado e pronto para ajudar a turma.",
+                estatisticas: {
+                    Liderança: 95,
+                    Dedicação: 88,
+                    Amizade: 90,
+                    Notas: 85,
+                    Pontualidade: 92
+                }
+            },
+            {
+                id: 2,
+                nome: "Volpatto",
+                icone: "🦉",
+                tipo: "Inteligente",
+                tipoClasse: "tipo-inteligente",
+                descricao: "O cérebro da turma! Sempre tem a resposta certa para tudo.",
+                estatisticas: {
+                    Liderança: 75,
+                    Dedicação: 95,
+                    Amizade: 80,
+                    Notas: 98,
+                    Pontualidade: 82
+                }
+            },
+            {
+                id: 3,
+                nome: "Everaldo",
+                icone: "🐻",
+                tipo: "Forte",
+                tipoClasse: "tipo-forte",
+                descricao: "Força e determinação! Sempre firme nos objetivos.",
+                estatisticas: {
+                    Liderança: 80,
+                    Dedicação: 90,
+                    Amizade: 85,
+                    Notas: 78,
+                    Pontualidade: 88
+                }
+            },
+            {
+                id: 4,
+                nome: "Kaiky",
+                icone: "🐆",
+                tipo: "Veloz",
+                tipoClasse: "tipo-veloz",
+                descricao: "Agilidade em tudo que faz! Rápido nos estudos e nas ações.",
+                estatisticas: {
+                    Liderança: 70,
+                    Dedicação: 82,
+                    Amizade: 92,
+                    Notas: 80,
+                    Pontualidade: 95
+                }
+            },
+            {
+                id: 5,
+                nome: "Nates",
+                icone: "🦊",
+                tipo: "Misterioso",
+                tipoClasse: "tipo-misterioso",
+                descricao: "Cheio de talentos escondidos! Surpreende a cada dia.",
+                estatisticas: {
+                    Liderança: 78,
+                    Dedicação: 85,
+                    Amizade: 88,
+                    Notas: 88,
+                    Pontualidade: 75
+                }
+            }
+        ];
+
+        const grid = document.getElementById('studentsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // Cores das barras de status
+        const corBarras = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6'];
+
+        // Renderizar todos os alunos
+        function renderAlunos(lista) {
+            grid.innerHTML = '';
+            lista.forEach(aluno => {
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <div class="student-img">${aluno.icone}</div>
+                    <p class="student-number">#${String(aluno.id).padStart(3, '0')}</p>
+                    <h3 class="student-name">${aluno.nome}</h3>
+                    <span class="student-type ${aluno.tipoClasse}">${aluno.tipo}</span>
+                `;
+                card.addEventListener('click', () => abrirModal(aluno));
+                grid.appendChild(card);
+            });
+        }
+
+        // Abrir modal com detalhes
+        function abrirModal(aluno) {
+            document.getElementById('modalImg').textContent = aluno.icone;
+            document.getElementById('modalName').textContent = aluno.nome;
+            document.getElementById('modalType').textContent = aluno.tipo;
+            document.getElementById('modalType').className = `student-type ${aluno.tipoClasse}`;
+            document.getElementById('modalNumber').textContent = `#${String(aluno.id).padStart(3, '0')}`;
+            document.getElementById('modalDesc').textContent = aluno.descricao;
+
+            // Preencher estatísticas
+            const statsDiv = document.getElementById('modalStats');
+            statsDiv.innerHTML = '';
+            let corIndex = 0;
+            for (const [chave, valor] of Object.entries(aluno.estatisticas)) {
+                const cor = corBarras[corIndex % corBarras.length];
+                statsDiv.innerHTML += `
+                    <div class="stat-row">
+                        <span class="stat-label">${chave}</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar" style="width: ${valor}%; background: ${cor};"></div>
+                        </div>
+                        <span class="stat-value">${valor}</span>
+                    </div>
+                `;
+                corIndex++;
+            }
+
+            modalOverlay.style.display = 'flex';
+        }
+
+        // Fechar modal
+        closeBtn.addEventListener('click', () => {
+            modalOverlay.style.display = 'none';
+        });
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.style.display = 'none';
+            }
+        });
+
+        // Pesquisa
+        searchInput.addEventListener('input', (e) => {
+            const termo = e.target.value.toLowerCase();
+            const filtrado = alunos.filter(aluno =>
+                aluno.nome.toLowerCase().includes(termo) ||
+                aluno.tipo.toLowerCase().includes(termo)
+            );
+            renderAlunos(filtrado);
+        });
+
+        // Inicializar
+        renderAlunos(alunos);
+    </script>
+</body>
+</html>
